@@ -1,0 +1,9 @@
+# Generated distributable packages. Rebuild these from plugin source.
+plugins/packed/*.mcx
+
+# Agent and editor state
+.codex/
+.claude/
+.gemini/
+.vscode/
+*.log

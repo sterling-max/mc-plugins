@@ -1,0 +1,33 @@
+{
+  "id": "yts",
+  "name": "YTS",
+  "version": "0.1.0",
+  "author": "Sterling Lab",
+  "description": "Browse YTS movie torrents as a read-only filesystem with posters, metadata, paging, and magnet actions.",
+  "type": "filesystem",
+  "entryPoint": "index.js",
+  "scheme": "yts",
+  "readme": null,
+  "icon": "video",
+  "iconUrl": null,
+  "path": null,
+  "showInToolsMenu": false,
+  "shortcuts": null,
+  "pluginUiVersion": 2,
+  "permissions": [
+    "commands.palette",
+    "app.navigate",
+    "files.execute",
+    "filesystem.read",
+    "network.http",
+    "network.localhost",
+    "shell.open",
+    "ui.dashboard",
+    "ui.dialog"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": true,
+    "preferredViewMode": "thumbnails"
+  }
+}

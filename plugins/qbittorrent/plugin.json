@@ -1,0 +1,31 @@
+{
+  "id": "qbittorrent",
+  "name": "qBittorrent Monitor",
+  "version": "0.1.0",
+  "author": "Sterling Lab",
+  "description": "Monitor and control qBittorrent WebUI from a read-only virtual filesystem.",
+  "type": "filesystem",
+  "entryPoint": "index.js",
+  "scheme": "qbit",
+  "readme": null,
+  "icon": "download",
+  "iconUrl": null,
+  "path": null,
+  "showInToolsMenu": false,
+  "shortcuts": null,
+  "permissions": [
+    "app.navigate",
+    "commands.palette",
+    "files.execute",
+    "filesystem.read",
+    "background.task",
+    "network.localhost",
+    "shell.open",
+    "ui.dialog"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": true,
+    "preferredViewMode": "normal"
+  }
+}

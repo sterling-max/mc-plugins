@@ -1,0 +1,28 @@
+{
+  "id": "steam-library",
+  "name": "Steam Library",
+  "version": "0.1.3",
+  "author": "Sterling Lab",
+  "description": "Browse installed Steam games, library drives, tools, soundtracks, and workshop content.",
+  "type": "filesystem",
+  "entryPoint": "index.js",
+  "scheme": "steam",
+  "readme": null,
+  "icon": "steam",
+  "iconUrl": null,
+  "path": null,
+  "showInToolsMenu": false,
+  "shortcuts": null,
+  "permissions": [
+    "filesystem.read",
+    "files.execute",
+    "local.fs.read",
+    "shell.open",
+    "ui.dialog"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": true,
+    "preferredViewMode": "thumbnails"
+  }
+}

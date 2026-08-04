@@ -1,0 +1,25 @@
+{
+  "id": "sample-fs",
+  "name": "Sample FileSystem Plugin",
+  "version": "1.0.0",
+  "author": "Sterling Lab",
+  "description": "A comprehensive demonstration of FileSystem plugin capabilities including custom columns and thumbnails.",
+  "type": "filesystem",
+  "entryPoint": "index.js",
+  "scheme": "sample",
+  "readme": null,
+  "icon": "database",
+  "iconUrl": null,
+  "path": null,
+  "showInToolsMenu": false,
+  "shortcuts": null,
+  "permissions": [
+    "filesystem.read",
+    "ui.dashboard"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": null,
+    "preferredViewMode": "thumbnails"
+  }
+}

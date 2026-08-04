@@ -1,0 +1,26 @@
+{
+  "id": "sample-tool",
+  "name": "Sample Tool Plugin",
+  "version": "1.0.0",
+  "author": "Sterling Lab",
+  "description": "A comprehensive demonstration of Tool plugin capabilities including Dashboard UI and Command Palette integration.",
+  "type": "tool",
+  "entryPoint": "index.js",
+  "scheme": "sample-tool",
+  "readme": null,
+  "icon": "chip",
+  "iconUrl": null,
+  "path": null,
+  "showInToolsMenu": true,
+  "shortcuts": null,
+  "permissions": [
+    "commands.palette",
+    "ui.dashboard",
+    "ui.dialog"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": null,
+    "preferredViewMode": null
+  }
+}

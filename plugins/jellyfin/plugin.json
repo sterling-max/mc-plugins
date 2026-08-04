@@ -1,0 +1,28 @@
+{
+  "id": "jellyfin",
+  "name": "Jellyfin",
+  "version": "2.0.0",
+  "author": "Max",
+  "description": "Browse and stream from Jellyfin Media Server",
+  "type": "filesystem",
+  "entryPoint": "index.js",
+  "scheme": "jellyfin",
+  "readme": null,
+  "icon": "video",
+  "iconUrl": null,
+  "path": null,
+  "showInToolsMenu": false,
+  "shortcuts": null,
+  "permissions": [
+    "filesystem.read",
+    "commands.palette",
+    "files.execute",
+    "media.openVideoPlayer",
+    "network.http"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": false,
+    "preferredViewMode": "thumbnails"
+  }
+}
