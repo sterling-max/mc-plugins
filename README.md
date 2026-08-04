@@ -6,6 +6,7 @@
 
 [![Max Commander](https://img.shields.io/badge/Max_Commander-0.9.1%2B-6C63FF?style=for-the-badge&logo=windows11&logoColor=white)](https://sterling.ltd/products/max-commander)
 [![Plugin catalog](https://img.shields.io/badge/plugins-8-00BFA6?style=for-the-badge&logo=plug&logoColor=white)](#-plugin-catalog)
+[![Plugin Store](https://img.shields.io/badge/Plugin_Store-approved_extensions-EC4899?style=for-the-badge&logo=windows-terminal&logoColor=white)](https://sterling.ltd/products/max-commander/plugins)
 [![Authoring skill](https://img.shields.io/badge/authoring_skill-1.1.0-FF8A3D?style=for-the-badge&logo=openai&logoColor=white)](#-build-with-ai)
 [![Platform](https://img.shields.io/badge/platform-Windows-258FFA?style=for-the-badge&logo=windows&logoColor=white)](https://sterling.ltd/products/max-commander)
 [![License](https://img.shields.io/badge/license-MIT-F5C518?style=for-the-badge)](LICENSE)
@@ -13,7 +14,7 @@
 Source-first plugins for [Max Commander](https://sterling.ltd/products/max-commander), the modern dual-pane file manager for Windows.
 Each plugin is isolated, permissioned, independently documented, and packaged as a portable `.mcx` extension.
 
-[Explore plugins](#-plugin-catalog) · [Install a plugin](#-install-a-plugin) · [Build a plugin](#-build-with-ai) · [Read the docs](#-developer-map)
+[Plugin Store](https://sterling.ltd/products/max-commander/plugins) · [Explore source](#-plugin-catalog) · [Submit a plugin](#-plugin-approval) · [Build with AI](#-build-with-ai) · [Read the docs](#-developer-map)
 
 </div>
 
@@ -34,11 +35,26 @@ Each plugin is isolated, permissioned, independently documented, and packaged as
 
 Every plugin folder owns its manifest, worker runtime, setup guide, and—where needed—its development specification. Start with the plugin's README to review configuration, permissions, and limitations.
 
+## ✅ Plugin approval
+
+This is a public but **curated** repository. Anyone may fork it and propose a plugin through a pull request; only maintainers can approve changes into `master`. A submission is never an automatic listing in this repository or the [Max Commander Plugin Store](https://sterling.ltd/products/max-commander/plugins).
+
+### Review procedure
+
+1. **Submit** — fork the repository, create one plugin or focused change, and open a pull request using the repository template.
+2. **Contract review** — maintainers verify the manifest, stable paths, runtime APIs, permissions, package structure, documentation, and Max Commander compatibility.
+3. **Security review** — maintainers check for embedded credentials, unnecessary permissions, unsafe network access, secret exposure, hidden side effects, and destructive actions without explicit confirmation.
+4. **Quality review** — the plugin is validated, packaged, smoke-tested, and evaluated for useful UX, error handling, maintainability, and external-service/legal constraints.
+5. **Repository decision** — maintainers may approve, request changes, or decline the contribution. Only merged source is part of this repository.
+6. **Store decision** — publication to the Plugin Store is a separate maintainer decision based on release readiness, supportability, packaging, and product fit. A merged plugin is not automatically store-approved.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete submission contract and review checklist.
+
 ## 📦 Install a plugin
 
 Max Commander installs distributable `.mcx` packages:
 
-1. Download a packaged plugin from its release, or [build it from source](docs/PLUGIN_DEVELOPMENT_RUNBOOK.md).
+1. Download an approved package from the [Plugin Store](https://sterling.ltd/products/max-commander/plugins), obtain it from its release, or [build it from source](docs/PLUGIN_DEVELOPMENT_RUNBOOK.md).
 2. Open **Max Commander → Settings → Plugins**.
 3. Select **Load Plugin (.mcx)** and choose the package.
 4. Review the requested permissions, enable the plugin, and configure it from the same screen.
@@ -73,6 +89,8 @@ The host owns panes, navigation, viewers, dialogs, accessibility, destructive ac
 
 | Resource | Use it for |
 |---|---|
+| [**Plugin Store**](https://sterling.ltd/products/max-commander/plugins) | Browse extensions explicitly approved for public distribution. |
+| [**Contribution and Approval Policy**](CONTRIBUTING.md) | Submission procedure, security gates, review outcomes, and store eligibility. |
 | [**Plugin Development Runbook**](docs/PLUGIN_DEVELOPMENT_RUNBOOK.md) | End-to-end create, validate, package, install, test, and release workflow. |
 | [**Shared Plugin Conventions**](docs/common-plugin-conventions.md) | Repository layout, runtime baseline, naming, and tooling rules. |
 | [**GitHub Releases v2 Authentication**](docs/github-releases-v2-authentication.md) | Design record for future authenticated GitHub access. |
@@ -100,9 +118,9 @@ Before contributing, run the skill validator, justify dangerous permissions in t
 
 ## ✨ Contributing
 
-Keep each change scoped to one plugin or one shared contract. Preserve stable plugin IDs and virtual paths, increment the manifest version for runtime changes, and never commit generated `.mcx` packages or local credentials.
+Plugin submissions are welcome through pull requests and are reviewed individually. Keep each change scoped to one plugin or one shared contract. Preserve stable plugin IDs and virtual paths, increment the manifest version for runtime changes, and never commit generated `.mcx` packages or local credentials.
 
-The [development runbook](docs/PLUGIN_DEVELOPMENT_RUNBOOK.md) is the source of truth for the full contribution workflow.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting. The [development runbook](docs/PLUGIN_DEVELOPMENT_RUNBOOK.md) covers the implementation workflow; repository inclusion and Plugin Store publication remain discretionary maintainer decisions.
 
 ## 📄 License
 
@@ -114,6 +132,6 @@ Released under the [MIT License](LICENSE).
 
 Built for fast, keyboard-first work in **Max Commander**.
 
-[Product](https://sterling.ltd/products/max-commander) · [Documentation](https://sterling.ltd/products/max-commander/docs) · [Plugin catalog](https://sterling.ltd/products/max-commander/plugins)
+[Product](https://sterling.ltd/products/max-commander) · [Documentation](https://sterling.ltd/products/max-commander/docs) · [Plugin Store](https://sterling.ltd/products/max-commander/plugins)
 
 </div>
