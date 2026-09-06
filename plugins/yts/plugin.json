@@ -11,7 +11,7 @@
   "icon": "video",
   "iconUrl": null,
   "path": null,
-  "showInToolsMenu": false,
+  "showInToolsMenu": true,
   "shortcuts": null,
   "pluginUiVersion": 2,
   "permissions": [
