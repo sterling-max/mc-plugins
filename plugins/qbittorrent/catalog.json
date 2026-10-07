@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "downloads",
+  "summary": "Monitor local qBittorrent downloads and control torrents from MC folders and columns.",
+  "description_markdown": "Open `qbit://` to browse all torrents, downloading, seeding, completed, paused, errored, categories and tags. Inspect progress, speeds, ETA and ratio in MC columns. Start or stop live refresh from the command palette.\n\n## Setup\n\nEnable qBittorrent’s WebUI on localhost, set its URL in plugin settings and enable the plugin. The default is http://localhost:8080. The host bridge supports localhost services, not arbitrary remote servers.\n\n## Actions\n\nResume, pause, force start, recheck, inspect metadata or open the save folder. Delete actions are hidden by default; enabling **Expose destructive delete actions** exposes actions that can delete torrent data. These act on the real qBittorrent service.\n\n## Limits and credentials\n\nMC monitors the service; it does not replace the torrent engine or copy torrent payloads through the virtual provider. Optional WebUI credentials use MC’s built-in Secret Vault. Run **qBittorrent: Credentials** to save them. Existing plaintext settings are migrated only through **Migrate existing credentials**; the old fields are cleared after encrypted storage has been read back and verified. Localhost authentication bypass works without Vault. Real-service/native smoke remains pending.\n\nRequires MC 0.9.10 on Windows.",
+  "changelog_markdown": "## Release 0.1.3\nStore optional WebUI credentials in MC Secret Vault. Add an explicit verified migration that preserves old settings on failure, rejects unsafe/non-local endpoints, and never prefills passwords.\n\n## Release 0.1.2\nBundle the complete catalog presentation and original icon; declare README. Provider behavior and existing settings are unchanged.\n\n## Previous release 0.1.1\nHost 0.9.10 security-contract adaptation. See README for its behavior and limitations.",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

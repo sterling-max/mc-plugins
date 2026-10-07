@@ -1,6 +1,9 @@
 # Generated distributable packages. Rebuild these from plugin source.
 plugins/packed/*.mcx
 
+# Prepared publication output; regenerate from reviewed source inputs.
+catalog/review/
+
 # Agent and editor state
 .codex/
 .claude/

@@ -1,19 +1,21 @@
-# Sample Tool Plugin
+# Sample Tool
 
-This plugin demonstrates the capabilities of **Tool** plugins in Max Commander.
+An offline developer reference for Command Palette integration, host-rendered Plugin UI v2, and simulated progress.
 
-## Features
-- **Global Commands**: Register commands in the Command Palette (Ctrl+P).
-- **Tools Menu**: Launch directly from the Toolbar's Tools menu.
-- **Dashboard UI**: A rich, interactive interface with headers, groups, progress bars, and inputs.
-- **Host Dialogs**: Opens the plugin dialog surface through `API.appAPI.showDialog(id)`.
-- **Host Notifications**: Uses `API.appAPI.showProgress()` for transient status messages.
+Run **Sample Tool: Open example**, then **Run progress example**. The example reports 50% and then 100%; it does not measure CPU, memory, system health, or external service status.
 
-## Manifest Notes
-- Declares `commands.palette` because it exposes `getCommands()`.
-- Declares `ui.dashboard` because it exposes `getUI()` and `handleUIAction()`.
-- Declares `ui.dialog` because it calls `API.appAPI.showDialog(id)`.
+## Permissions
+- `commands.palette`: register the example command.
+- `ui.dialog`: open its host-rendered tool dialog.
+- `ui.dashboard`: provide the tool UI.
 
-## Packaging
-From Max Commander's plugin tools, package the `sample-tool` folder into `plugins/packed/sample-tool.mcx`.
-Only direct files in the plugin folder are included, so development notes should live under a subfolder such as `dev/`.
+No network, account, credential, local filesystem access, or settings are required.
+
+## Compatibility
+Target minimum MC 0.9.10, Windows. Automated tests cover command routing, UI labels, and progress actions. Native UI smoke is pending.
+
+## Release 1.1.1
+Bundle the required store icon and catalog metadata in one self-contained .mcx.
+
+### Previous changes in 1.1.0
+Modern Plugin UI v2 and compatibility metadata; removes misleading telemetry and unused endpoint settings.

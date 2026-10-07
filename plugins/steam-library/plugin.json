@@ -1,13 +1,13 @@
 {
   "id": "steam-library",
   "name": "Steam Library",
-  "version": "0.1.3",
+  "version": "0.1.6",
   "author": "Sterling Lab",
   "description": "Browse installed Steam games, library drives, tools, soundtracks, and workshop content.",
   "type": "filesystem",
   "entryPoint": "index.js",
   "scheme": "steam",
-  "readme": null,
+  "readme": "README.md",
   "icon": "steam",
   "iconUrl": null,
   "path": null,
@@ -24,5 +24,9 @@
     "readonly": true,
     "no_stream": true,
     "preferredViewMode": "thumbnails"
-  }
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ]
 }

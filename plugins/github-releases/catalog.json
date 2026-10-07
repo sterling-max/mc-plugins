@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "developer-tools",
+  "summary": "Browse public GitHub releases, preview release notes, and download assets in your browser.",
+  "description_markdown": "Explore configured public repositories at `github-releases://`. Browse paginated releases and preview RELEASE_NOTES.md using MC’s Markdown viewer. Select **Download in browser** to open a verified public GitHub asset URL.\n\n## Setup\n\nInstall and enable the plugin, then enter public owner/repository pairs in its settings. No GitHub account or API key is used.\n\n## Limits\n\nPublic repositories only; GitHub’s anonymous API limits apply. Binary assets cannot be previewed or copied through this provider: GitHub redirects downloads to its CDN, while MC’s Worker rejects redirects. The browser owns the actual download. No private repositories, authentication, source archives or background download queue.\n\n## Compatibility\n\nRequires MC 0.9.10 on Windows. Native browsing and browser-download smoke are pending.",
+  "changelog_markdown": "## Release 0.1.2\nBundle source-owned catalog description, changelog and original PNG icon; declare the packaged README. Existing verified browser download behavior is unchanged.\n\n## Previous release 0.1.1\nHost 0.9.10 security-contract adaptation. See README for its behavior and limitations.",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

@@ -65,18 +65,6 @@ const provider = {
                 defaultValue: 'http://localhost:8080'
             },
             {
-                id: 'qbittorrentUsername',
-                type: 'string',
-                label: 'Username',
-                description: 'Optional. Leave blank if WebUI auth is bypassed for localhost.'
-            },
-            {
-                id: 'qbittorrentPassword',
-                type: 'password',
-                label: 'Password',
-                description: 'Optional WebUI password.'
-            },
-            {
                 id: 'cacheSeconds',
                 type: 'number',
                 label: 'Cache seconds',
@@ -107,13 +95,65 @@ const provider = {
     },
 
     _base() {
-        return String(this._configValue('qbittorrentUrl', 'http://localhost:8080')).replace(/\/+$/, '');
+        let url;
+        try { url = new URL(String(this._configValue('qbittorrentUrl', 'http://localhost:8080'))); }
+        catch (_) { throw new Error('[CONFIG_INVALID] Enter a localhost WebUI URL.'); }
+        if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.username || url.password || url.search || url.hash) throw new Error('[CONFIG_INVALID] Use a localhost URL without credentials, query or fragment.');
+        return url.href.replace(/\/+$/, '');
+    },
+
+    _credentialKey() { return 'webui-credentials:' + this._base(); },
+    _hasLegacyCredentials() { return Boolean(config?.qbittorrentUsername || config?.qbittorrentPassword); },
+    _validateCredentials(value) {
+        if (!value || typeof value.username !== 'string' || typeof value.password !== 'string' || value.username.length > 1024 || value.password.length > 4096 || /[\r\n\0]/.test(value.username + value.password)) throw new Error('[CONFIG_INVALID] Enter valid WebUI credentials.');
+        return { username: value.username, password: value.password };
+    },
+    async _credentials() {
+        if (this._hasLegacyCredentials()) throw new Error('[AUTH_REQUIRED] Run qBittorrent: Credentials and migrate your existing settings to Secret Vault.');
+        if (!config?.useVaultCredentials) return { username: '', password: '' };
+        const value = await API.appAPI.secureVault.load(this._credentialKey());
+        if (value == null || value === '') throw new Error('[AUTH_REQUIRED] Save WebUI credentials for this server in Secret Vault.');
+        let parsed;
+        try { parsed = JSON.parse(value); } catch (_) { throw new Error('[AUTH_REQUIRED] Save valid WebUI credentials in Secret Vault.'); }
+        return this._validateCredentials(parsed);
+    },
+    async _saveCredentials(value) {
+        const credentials = this._validateCredentials(value), key = this._credentialKey(), serialized = JSON.stringify(credentials);
+        await API.appAPI.secureVault.store(key, serialized);
+        if (await API.appAPI.secureVault.load(key) !== serialized) throw new Error('[VAULT_ERROR] Credential storage could not be verified. Existing settings were preserved.');
+        const patch = { useVaultCredentials: Boolean(credentials.username || credentials.password) };
+        for (const name of ['qbittorrentUsername', 'qbittorrentPassword']) if (Object.prototype.hasOwnProperty.call(config || {}, name)) patch[name] = null;
+        await API.appAPI.updateConfig(patch);
+        this._cookie = ''; this._cache.clear();
+        API.appAPI.refresh();
+        return true;
+    },
+    async getUI() {
+        return [
+            { type: 'header', id: 'credentials-title', title: 'qBittorrent credentials', subtitle: 'Use MC’s built-in Secret Vault; the Vault plugin is not required.' },
+            { type: 'notice', id: 'credentials-help', tone: 'info', content: this._hasLegacyCredentials() ? 'Choose Migrate existing credentials. Old settings are cleared only after verified encrypted storage succeeds.' : 'Unlock Secret Vault in Settings → Security. Save WebUI credentials, or leave both fields empty for localhost authentication bypass. Passwords are never prefilled.' },
+            ...(this._hasLegacyCredentials() ? [{ type: 'button', id: 'migrate-credentials', actionId: 'qbittorrent.migrate-credentials', label: 'Migrate existing credentials', variant: 'secondary' }] : []),
+            { type: 'form', id: 'credentials-form', actionId: 'qbittorrent.save-credentials', submitLabel: 'Save credentials', closeOnSubmit: true, fields: [{ id: 'username', type: 'string', label: 'Username' }, { id: 'password', type: 'password', label: 'Password' }], initialValues: {} }
+        ];
+    },
+    async handleUIAction(actionId, data) {
+        if (actionId === 'qbittorrent.migrate-credentials') {
+            if (!this._hasLegacyCredentials()) return false;
+            return this._saveCredentials({ username: String(config.qbittorrentUsername || ''), password: String(config.qbittorrentPassword || '') });
+        }
+        if (actionId === 'qbittorrent.save-credentials') return this._saveCredentials({ username: String(data?.username || ''), password: String(data?.password || '') });
+        return false;
     },
 
     _parsePath(path) {
-        let clean = String(path || '').replace(/^qbit:[/\\]*/i, '').replace(/\\/g, '/');
-        clean = clean.replace(/^\/+/, '').replace(/\/+$/, '');
-        return clean ? clean.split('/').filter(Boolean).map(decodeURIComponent) : [];
+        const input = String(path || 'qbit://');
+        if (!/^qbit:/i.test(input)) throw new Error('[INVALID_PATH] Foreign provider path.');
+        const clean = input.replace(/^qbit:[/\\]*/i, '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+        let parts;
+        try { parts = clean ? clean.split('/').filter(Boolean).map(decodeURIComponent) : []; }
+        catch (_) { throw new Error('[INVALID_PATH] Invalid virtual path encoding.'); }
+        if (parts.some(part => part.split(/[/\\]/).some(value => value === '.' || value === '..') || /[\x00-\x1f]/.test(part))) throw new Error('[INVALID_PATH] Unsafe virtual path.');
+        return parts;
     },
 
     _sectionItem(id) {
@@ -128,8 +168,7 @@ const provider = {
     },
 
     async _login() {
-        const username = String(this._configValue('qbittorrentUsername', '')).trim();
-        const password = String(this._configValue('qbittorrentPassword', '')).trim();
+        const { username, password } = await this._credentials();
         if (!username && !password) return;
 
         const body = new URLSearchParams();
@@ -534,6 +573,7 @@ const provider = {
 
     getCommands() {
         return [
+            { id: 'qbittorrent.credentials', label: 'qBittorrent: Credentials', shortLabel: 'Credentials', icon: 'key', execute: async () => API.appAPI.showDialog(id) },
             {
                 id: 'qbittorrent.open',
                 label: 'qBittorrent: Open Monitor',
@@ -592,5 +632,5 @@ const provider = {
 };
 
 API.log('qBittorrent Monitor Plugin Initializing...');
-globalThis.provider = provider;
+self.provider = provider;
 return provider;

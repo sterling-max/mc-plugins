@@ -1,68 +1,67 @@
-# Plugin Development Runbook
+# MC extension development workflow
 
-Status: current
+MC owns runtime APIs, native panes/viewers/forms, permissions and installation. Develop plugin source in its own repository; installed copies and generated archives are not the source of truth. Filesystem plugins expose a useful hierarchy; tool plugins expose focused commands/forms. Both are self-contained JavaScript providers, not Node applications or arbitrary web panels.
 
-This repository is the canonical source for Max Commander plugins. Max Commander itself owns the
-plugin runtime, permissions, host APIs, UI surfaces, packaging format, and installed-plugin
-directory. Do not develop plugins inside the Max Commander host repository.
+## Start with the developer kit
 
-## Layout
+The Max Commander Plugin Author kit contains the skill, API references, examples, validator and packer. AI-assisted development uses the skill in Codex, Claude Code or Gemini CLI; a developer can use the same documentation/scripts manually without an AI agent. MC's local Plugins settings implements skill installation; the official download/installed kit must match the host contract being targeted. This preparation targets forthcoming MC 0.9.10 and does not prove that those changes are deployed or in every installed kit.
 
-```text
-mc-plugins/
-  plugins/<plugin-id>/       Version-controlled source
-  plugins/<plugin-id>/dev/   Specs, fixtures, and tests; excluded from packages
-  plugins/packed/            Generated .mcx packages; ignored by Git
-  docs/                      Shared plugin conventions and decisions
+Keep source under plugins/<stable-id>/:
 
-mc/
-  plugins/<plugin-id>/       Ignored runtime installation used by the development app
-```
+~~~text
+plugin.json       identity, version, compatibility, explicit permissions
+index.js          self-contained runtime implementation
+README.md         setup, permissions, limitations and verification
+catalog.json      required when publishing in the official catalog
+media/icon.png    original/licensed 512×512 static PNG for the catalog
+media/screenshots/01.png   optional real native screenshots, consecutive 01..08
+dev/SPEC.md       design, assumptions and test plan; not packaged
+dev/test.mjs      relevant fixtures/tests; not packaged
+~~~
 
-## Create Or Change A Plugin
+Keep IDs/schemes stable across updates. Credentials use built-in secure.vault; installing the separate Vault plugin is unnecessary. Ordinary non-secret settings use the host schema/config APIs. Network, clipboard, shell, dialogs and mutation APIs need their specific permissions; direct-action APIs must run within a host-owned user action. Use MC's Markdown viewer for descriptions and host UI blocks for forms.
 
-1. Read the host contract at `mc/docs/reference/plugin_agent_contract.md` and the bundled
-   `max-commander-plugin-author` skill.
-2. Create or update `plugins/<plugin-id>/plugin.json`, `index.js`, `README.md`, and
-   `dev/SPEC.md` here.
-3. Validate from the MC host repository:
+## Route A — private/local extension
 
-   ```powershell
-   node docs/reference/skills/max-commander-plugin-author/scripts/validate-plugin.mjs D:\Personal\source\mc-plugins\plugins\<plugin-id>
-   ```
+1. Implement manifest, provider, README and relevant tests using the kit contract.
+2. Run the kit's ordinary validator and packer. Ordinary local packages do not require catalog.json or store artwork.
+3. Load the .mcx in MC Settings → Plugins, review permissions and enable it explicitly.
+4. Test the actual installed copy: navigation, previews, settings/actions, missing configuration, denied permissions, offline/auth errors, disable/re-enable and restart.
+5. Iterate in the source repository, rebuild and reinstall. Keep the source-copy staging helper for internal development only; it is not an official archive/media verification route.
 
-4. Package the plugin:
+From the kit directory:
 
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File D:\Personal\source\mc\docs\reference\skills\max-commander-plugin-author\scripts\pack-mcx.ps1 -PluginDirectory D:\Personal\source\mc-plugins\plugins\<plugin-id>
-   ```
+~~~powershell
+node ./scripts/validate-plugin.mjs <source-directory>
+& ./scripts/pack-mcx.ps1 -PluginDirectory <source-directory>
+~~~
 
-5. Install the development build into MC:
+MC's ordinary Export to .mcx is an alternative export route for an installed plugin. A private package can later be promoted to the official format by completing Route B; there is no separate runtime implementation.
 
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-dev-plugin.ps1 -PluginId <plugin-id>
-   ```
+## Route B — official catalog extension
 
-6. Restart Max Commander or disable/re-enable the plugin so its Worker is recreated.
-7. Run the plugin's contract, security, and scenario checks before committing the plugin source.
+1. Complete catalog.json with category, short summary, user-facing Markdown description and changelog. Do not duplicate manifest identity/version/permissions in it.
+2. Add media/icon.png. Optional screenshots must capture the real MC app and declare caption/native_capture provenance; omit screenshots until they exist. No external image uploads or URLs in the submission.
+3. Run strict source validation and the official packer; it verifies both source and the actual ZIP. Or use MC's separate Export for store action against an installed source with all required assets.
+4. Install that exact archive in the target host and collect native smoke evidence; static validation does not prove UX, remote service operation or credential safety.
+5. Deliver one <id>-<version>-store.mcx to the Sterling catalog operator. No public self-service developer registration/approval workflow is established by this local implementation; admin publication belongs to the operator.
+6. Sterling independently revalidates the archive, derives identity/size/SHA-256, extracts descriptions and images, and publishes immutable package/media resources after review and authorization. The developer does not supply hosting URLs or separate metadata files.
+7. MC's catalog reads the published release, displays description/media/version/date, and delegates explicit Install/Update to the host permission-review flow. Updates preserve settings and vault namespaces.
 
-## Installation Rules
+~~~powershell
+node ./scripts/validate-plugin.mjs <source-directory> --official-release
+& ./scripts/pack-mcx.ps1 -PluginDirectory <source-directory> -OfficialRelease
+node ./scripts/validate-plugin.mjs <id>-<version>-store.mcx --official-release --archive
+~~~
 
-- `mc/plugins/` is an ignored runtime deployment directory, never a source-of-truth location.
-- The installer copies only direct package files. `dev/` never reaches the app runtime or `.mcx`.
-- The app's Settings > Plugins > Load Plugin flow remains the equivalent production installation
-  path for a packaged `.mcx`.
-- Do not copy secure values into source, README files, packages, or test fixtures. Use the
-  namespaced secure vault API and declare `secure.vault` permission when needed.
-- Increment the manifest version whenever the runtime contract changes. Repackage and reinstall
-  after every version change.
+An official package also works for direct local installation. Export does not publish. Passing strict package validation is structural eligibility; release approval also requires behavioral/security/native checks. See [OFFICIAL_PLUGIN_PACKAGE.md](OFFICIAL_PLUGIN_PACKAGE.md) for exact image, text, ZIP and compatibility limits.
 
-## Release Checklist
+## Updates and repository convention
 
-1. Validate manifest, permissions, and runtime contract.
-2. Test empty, loading, success, offline, authentication, pagination, large-file, and error paths
-   relevant to the provider.
-3. Confirm the plugin does not request broader permissions than it uses.
-4. Package, install the package into a clean MC runtime folder, and smoke-test the installed copy.
-5. Commit source and specifications here. Do not commit generated `.mcx` output unless a release
-   process explicitly requires immutable binary artifacts.
+Increment the version before changing any published bytes, including description/icon edits. A published id/version is immutable; never rebuild different bytes under it. Keep changelog, manifest and archive filename coherent. Repeat relevant tests, strict packaging and native smoke, then submit the new single archive through the same review path.
+
+This repository retains one latest official archive per plugin in plugins/packed/. All ten now have the official source/media shape. scripts/prepare-store-publication.mjs discovers every canonical plugin and creates an internal archive-only operator batch. That batch and generated review files are not extra developer submissions. Publication is held pending the target host, native checks and explicit approval. qBittorrent/YTS optional credentials still need modernization before release; complete catalog packaging does not hide that limitation.
+
+### Public release selection
+
+The current public batch contains nine plugins. YTS remains personal/local and is excluded by the generator, even when its complete local archive exists. qBittorrent 0.1.3 supersedes the prior config-credential release blocker with verified direct-action Vault migration; native/service checks remain separate. Screenshots are optional and will be supplied by Max later; changing a published package to add them requires a new version.

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "package_path": "../plugins/packed/github-releases-0.1.2-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/jellyfin-2.1.3-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/mc-plugins-0.2.2-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/qbittorrent-0.1.3-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/rss-manager-0.2.10-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/sample-fs-1.1.1-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/sample-tool-1.1.1-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/steam-library-0.1.6-store.mcx"
+    },
+    {
+      "package_path": "../plugins/packed/vault-0.1.2-store.mcx"
+    }
+  ]
+}

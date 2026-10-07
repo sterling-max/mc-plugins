@@ -1,0 +1,33 @@
+{
+  "id": "mc-plugins",
+  "name": "MC Plugins",
+  "version": "0.2.2",
+  "author": "Sterling Lab",
+  "description": "Discover, preview, and install official Max Commander plugins with host-owned permission review.",
+  "type": "filesystem",
+  "entryPoint": "index.js",
+  "scheme": "mc-plugins",
+  "icon": "package",
+  "pluginUiVersion": 2,
+  "permissions": [
+    "filesystem.read",
+    "network.http",
+    "network.fetch",
+    "files.execute",
+    "app.navigate",
+    "ui.dialog",
+    "commands.palette",
+    "shell.open",
+    "plugin.catalog"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": true,
+    "preferredViewMode": "normal"
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ],
+  "readme": "README.md"
+}

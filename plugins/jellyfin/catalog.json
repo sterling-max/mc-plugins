@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "media",
+  "summary": "Explore your Jellyfin libraries and play supported videos inside Max Commander.",
+  "description_markdown": "Browse libraries, series, seasons, and media folders from your Jellyfin server. View artwork, descriptions, release years, and ratings without leaving MC.\n\n## Setup\n\n1. Set your server URL and optional user ID or username in plugin settings.\n2. Configure and unlock MC’s built-in Secret Vault in Settings → Security. You do not need the Vault plugin.\n3. Run **Jellyfin: Set API key**, save your server’s API key, then open `jellyfin://`.\n\nUse HTTPS outside a trusted local network. Your server must allow MC’s requests through its CORS configuration.\n\n## Playback and limits\n\nChoose **Play video** for a supported video. Playback depends on MC’s player, codecs, and server access. This plugin browses media read-only; it does not upload, delete, copy media files, manage transcoding, or play audio. Folders with more than 500 items report a limit error.\n\nCredentials are stored in the built-in encrypted vault. Listing and metadata do not expose the key; the player receives an authenticated URL only when you choose Play. Avoid sharing playback URLs.\n\n## Release readiness\n\nRequires MC 0.9.10 or later. Real-server playback and native UI validation are still pending for this prepared release.",
+  "changelog_markdown": "## Release 2.1.3\nDeclare app.navigate for refresh and network.localhost for local servers; retain existing vault keys and settings.\n\n## Release 2.1.2\nBundle the required store icon and catalog metadata in one self-contained .mcx.\n\n### Previous changes in 2.1.1\nDeclare the host-required `ui.dashboard` permission for the API key form, fixing installation rejection. This permission enables the plugin form; credentials still use MC's built-in Secret Vault.\n\n### Previous changes in 2.1.0\nModern explicit permissions and compatibility metadata; canonical paths and correct stat shape; persisted non-secret settings; vault credentials; bounded requests and explicit failures; no token-bearing listing metadata.\r\n",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

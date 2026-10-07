@@ -1,7 +1,7 @@
 {
   "id": "github-releases",
   "name": "GitHub Releases",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "author": "Maximiliano Villarreal",
   "description": "Browse public GitHub releases and release assets as a read-only filesystem.",
   "type": "filesystem",
@@ -12,12 +12,18 @@
   "showInToolsMenu": false,
   "permissions": [
     "filesystem.read",
-    "network.http"
+    "network.http",
+    "files.execute",
+    "shell.open"
   ],
   "capabilities": {
     "readonly": true,
     "no_stream": true,
     "preferredViewMode": "normal"
-  }
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ],
+  "readme": "README.md"
 }
-

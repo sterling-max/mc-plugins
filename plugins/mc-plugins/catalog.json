@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "utilities",
+  "summary": "Discover free plugins, preview descriptions and images, and install or update them inside MC.",
+  "description_markdown": "Explore the official free plugin catalog without visiting the website or registering an account.\n\n## Browse\n\nUse categories and MC’s search/filter controls to find plugins. Select an entry to see its setup, permissions, requirements, and published screenshots in MiniViewer. Icons appear as thumbnails. Enter opens the description; it does not install anything.\n\n## Install and update\n\nChoose **Install…** or **Update…** for the selected plugin. MC checks the official release and compatibility, downloads and verifies its package, and asks you to review permissions. New installs offer an explicit enable choice. Updates preserve settings and enabled/disabled state.\n\nStatus labels distinguish installed, available updates, incompatible releases, and missing packages. Installation requires a verified published package. Cancel leaves installation unchanged.\n\n**Download package…** remains available for copying a verified `.mcx` locally with F5. Opening the local file uses MC’s standard installer.\n\n## Availability\n\nRequires the upcoming MC 0.9.10 host integration. This prepared release still needs native installation and image-preview validation. The updated host includes catalog discovery, so manually installing the store plugin will not be required.",
+  "changelog_markdown": "## Release 0.2.2\nBundle the required store icon and catalog metadata in one self-contained .mcx.\n\n### Previous changes in 0.2.1\nUse real release timestamps for Date and the typed Released column, alongside Version and Status. Missing or invalid publication dates remain blank; catalog rows are returned newest first. Column values follow the same provider contract as RSS Manager. MC retains the user's selected columns and sorting.\n\n### Previous changes in 0.2.0\nHost-reviewed Install/Update actions, installed-state column, compatibility gating, immutable image URLs, rich screenshot descriptions, explicit target compatibility, and plugin.catalog permission.\r\n",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

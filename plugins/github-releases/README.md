@@ -6,7 +6,7 @@ The filesystem root contains the configured repositories. Each repository contai
 
 ## Setup
 
-1. Install `github-releases.mcx` and enable the plugin.
+1. Install the current `github-releases-<version>-store.mcx` and enable the plugin.
 2. Open the plugin settings.
 3. Enter public repositories as comma-separated `owner/repository` values.
 4. Browse `github-releases://`.
@@ -17,15 +17,17 @@ The default repository is `sterling-max/max-commander`.
 
 - **Public repositories:** comma-separated `owner/repository` values.
 - **Releases per page:** GitHub releases requested per page, constrained to 1-100.
-- **Maximum in-memory asset size:** rejects larger assets before Max Commander attempts to keep them in worker memory; default 25 MiB.
 - **API cache duration:** bounded release metadata cache, constrained to 30-120 seconds.
 
 ## Permissions
 
 - `filesystem.read`: exposes releases, release notes, and assets through a virtual filesystem.
-- `network.http`: calls the public GitHub REST API and downloads selected public release assets. Browser-worker CORS rules still apply.
+- `network.http`: calls the public GitHub REST API with cookies omitted and redirects rejected. Browser-worker CORS rules still apply.
 
-The plugin does not request write, shell, clipboard, or secure-vault permissions. It does not authenticate to GitHub.
+- `files.execute`: exposes the explicit Download in browser action.
+- `shell.open`: opens a verified public GitHub release asset URL after that action.
+
+The plugin does not authenticate to GitHub.
 
 ## Path model
 
@@ -45,13 +47,13 @@ Displayed names remain human-readable while canonical paths use stable GitHub re
 Validate and package with the Max Commander Plugin Author skill tools. Expected package output:
 
 ```text
-plugins/packed/github-releases.mcx
+plugins/packed/github-releases-0.1.2-store.mcx
 ```
 
 ## Compatibility
 
-- Authored with Max Commander Plugin Author skill `1.1.0`.
-- Targets the Max Commander `0.9.1` plugin contract.
+- Validated with the repository-owned Max Commander Plugin Author kit.
+- Targets the Max Commander `0.9.10` plugin contract.
 - Static validation and isolated provider tests are included; an in-app smoke test is still required in the target Max Commander build.
 
 ## Known limitations
@@ -59,8 +61,18 @@ plugins/packed/github-releases.mcx
 - Public repositories only; private repositories and authenticated rate limits are deferred to v2.
 - GitHub's anonymous API rate limit applies.
 - Draft releases are not available anonymously.
-- Assets larger than the configured in-memory limit cannot be read or copied through this plugin.
+- Binary assets cannot be read or copied through this provider. Select **Download in browser** to use the browser’s download flow.
 - Release source archives are not exposed in v1.
-- Remote asset downloads depend on GitHub's redirect chain satisfying WebView2 worker CORS rules.
+- GitHub binary downloads redirect to a CDN; MC’s Worker policy rejects redirects. The browser owns this download outside the virtual filesystem.
 - No host streaming, background progress, retry queue, or resumable download support.
 
+
+## Release 0.1.1 — host security adaptation
+
+Requires the forthcoming MC 0.9.10 host. Verified direct browser downloads replace blocked Worker asset redirects; reject traversal and invalid repository paths. Native in-app verification is pending.
+
+## Release 0.1.2 — complete catalog package
+
+Bundle source-owned catalog description, changelog and original PNG icon; declare the packaged README. Existing verified browser download behavior is unchanged. Optional screenshots are omitted until captured in the actual app.
+
+Validate and package with the Plugin Author kit using `--official-release` and `-OfficialRelease`. Output: `github-releases-0.1.2-store.mcx`. Submit this single archive; no separate image or metadata upload is needed.

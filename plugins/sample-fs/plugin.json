@@ -1,13 +1,13 @@
 {
   "id": "sample-fs",
-  "name": "Sample FileSystem Plugin",
-  "version": "1.0.0",
+  "name": "Sample Filesystem",
+  "version": "1.1.1",
   "author": "Sterling Lab",
-  "description": "A comprehensive demonstration of FileSystem plugin capabilities including custom columns and thumbnails.",
+  "description": "An offline developer reference for virtual folders, accurate file reads, columns, and thumbnails.",
   "type": "filesystem",
   "entryPoint": "index.js",
   "scheme": "sample",
-  "readme": null,
+  "readme": "README.md",
   "icon": "database",
   "iconUrl": null,
   "path": null,
@@ -19,7 +19,12 @@
   ],
   "capabilities": {
     "readonly": true,
-    "no_stream": null,
+    "no_stream": true,
     "preferredViewMode": "thumbnails"
-  }
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ],
+  "pluginUiVersion": 2
 }

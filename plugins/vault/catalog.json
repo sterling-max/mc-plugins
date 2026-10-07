@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "security",
+  "summary": "Organize your own encrypted Vault records as categories and files inside MC.",
+  "description_markdown": "Browse `vault://` to organize personal records in Login, Key, Server and Other categories. Create or edit a record with MC-owned forms; copy a secret only with the explicit **Copy Secret** action.\n\n## Setup\n\nConfigure and unlock MC’s built-in Secret Vault in Settings → Security, then enable this plugin. The plugin never receives the master password. Its records live in its own plugin namespace.\n\n## Boundaries\n\nThis plugin is an optional interface for its own records. MC’s built-in Secret Vault works without it, and this plugin does not browse credentials stored by other plugins. No separate account or paid tier is required.\n\nPassive previews and metadata omit secret values and notes/history. Direct Edit displays the stored secret and notes. Rotating a secret retains the previous value in notes; deleting a record removes it from this plugin’s vault storage.\n\nRequires MC 0.9.10 on Windows. Real encrypted-storage/native UI smoke remains pending.",
+  "changelog_markdown": "## Release 0.1.2\nBundle the catalog presentation and original lock icon; declare README. Existing record identities, encrypted storage and passive secret-history protection are retained.\n\n## Previous release 0.1.1\nHost 0.9.10 security-contract adaptation. See README for its behavior and limitations.",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

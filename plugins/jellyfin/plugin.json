@@ -1,13 +1,13 @@
 {
   "id": "jellyfin",
   "name": "Jellyfin",
-  "version": "2.0.0",
+  "version": "2.1.3",
   "author": "Max",
   "description": "Browse and stream from Jellyfin Media Server",
   "type": "filesystem",
   "entryPoint": "index.js",
   "scheme": "jellyfin",
-  "readme": null,
+  "readme": "README.md",
   "icon": "video",
   "iconUrl": null,
   "path": null,
@@ -15,14 +15,25 @@
   "shortcuts": null,
   "permissions": [
     "filesystem.read",
+    "network.http",
+    "secure.vault",
     "commands.palette",
     "files.execute",
     "media.openVideoPlayer",
-    "network.http"
+    "ui.dialog",
+    "ui.dashboard",
+    "plugin.config.write",
+    "app.navigate",
+    "network.localhost"
   ],
   "capabilities": {
     "readonly": true,
-    "no_stream": false,
+    "no_stream": true,
     "preferredViewMode": "thumbnails"
-  }
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ],
+  "pluginUiVersion": 2
 }

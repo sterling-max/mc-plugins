@@ -1,13 +1,13 @@
 {
   "id": "vault",
   "name": "Vault",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "author": "Sterling Lab",
   "description": "Browse and manage Max Commander secure-vault entries as categories and files.",
   "type": "filesystem",
   "entryPoint": "index.js",
   "scheme": "vault",
-  "readme": null,
+  "readme": "README.md",
   "icon": "shield",
   "iconUrl": null,
   "path": null,
@@ -28,5 +28,9 @@
     "readonly": true,
     "no_stream": true,
     "preferredViewMode": "normal"
-  }
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ]
 }

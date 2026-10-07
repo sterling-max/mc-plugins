@@ -38,9 +38,14 @@ const provider = {
     _cacheAt: 0,
 
     _parsePath(path) {
+        if (!/^steam:/i.test(String(path || 'steam://'))) throw new Error('[NOT_FOUND] Unsupported Steam path.');
         let clean = String(path || '').replace(/^steam:[/\\]*/i, '').replace(/\\/g, '/');
         clean = clean.replace(/^\/+/, '').replace(/\/+$/, '');
-        return clean ? clean.split('/').filter(Boolean).map(decodeURIComponent) : [];
+        let parts;
+        try { parts = clean ? clean.split('/').filter(Boolean).map(decodeURIComponent) : []; }
+        catch (_) { throw new Error('[NOT_FOUND] Invalid Steam path encoding.'); }
+        if (parts.some(part => part.split(/[/\\]/).some(segment => segment === '.' || segment === '..') || /[\x00-\x1f]/.test(part))) throw new Error('[NOT_FOUND] Invalid Steam path.');
+        return parts;
     },
 
     _join(...parts) {
@@ -279,9 +284,7 @@ const provider = {
 
         const steamRoot = await this._findSteamRoot();
         if (!steamRoot) {
-            this._cache = { steamRoot: null, libraries: [], apps: [], workshop: [] };
-            this._cacheAt = now;
-            return this._cache;
+            throw new Error('[NOT_FOUND] Steam was not found. Set Steam root path in plugin settings.');
         }
 
         let libraryRoots = [steamRoot];
@@ -380,7 +383,7 @@ const provider = {
             name: app.name,
             path: `steam://app/${encodeURIComponent(app.appid)}`,
             is_dir: false,
-            size: app.size,
+            size: new TextEncoder().encode(JSON.stringify(app, null, 2)).length,
             modified: this._formatDate(app.lastUpdated) || new Date().toISOString(),
             attributes: app.kind,
             extra: {
@@ -425,8 +428,8 @@ const provider = {
         if (section === 'workshop') {
             return data.workshop.map(item => ({
                 name: item.name,
-                path: item.path,
-                is_dir: true,
+                path: `steam://workshop/${encodeURIComponent(item.appid)}`,
+                is_dir: false,
                 size: item.size,
                 modified: new Date().toISOString(),
                 attributes: 'workshop',
@@ -434,18 +437,18 @@ const provider = {
             }));
         }
         if (section === 'libraries') {
-            return data.libraries.map(library => ({
+            return data.libraries.map((library, index) => ({
                 name: library.name,
-                path: library.path,
-                is_dir: true,
-                size: library.size,
+                path: `steam://libraries/${encodeURIComponent(library.path)}`,
+                is_dir: false,
+                size: 0,
                 modified: new Date().toISOString(),
                 attributes: `${library.appCount} apps`,
                 extra: { steam_location: library.path, fullPath: library.path }
             }));
         }
 
-        return [];
+        throw new Error('[NOT_FOUND] Steam folder does not exist.');
     },
 
     async getStat(path) {
@@ -453,13 +456,21 @@ const provider = {
         if (parts[0] === 'app') {
             const data = await this._scan();
             const app = data.apps.find(candidate => candidate.appid === parts[1]);
-            return { size: app?.size || 0, is_dir: false, modified: this._formatDate(app?.lastUpdated) || new Date().toISOString() };
+            if (!app) throw new Error('[NOT_FOUND] Installed Steam app was not found.');
+            return this._appItem(app);
         }
+        if (parts.length > 1) {
+            const target = await this._localTarget(parts);
+            return { size: 0, is_dir: false, modified: '1970-01-01T00:00:00.000Z', path, name: target };
+        }
+        if (parts.length && !['installed','tools','soundtracks','workshop','libraries'].includes(parts[0])) throw new Error('[NOT_FOUND] Steam folder does not exist.');
         return { size: 0, is_dir: true, modified: new Date().toISOString() };
     },
 
     async getFolderSize(path) {
         const parts = this._parsePath(path);
+        if (parts.length > 1) { await this.getStat(path); return 0; }
+        if (parts.length && !['installed','tools','soundtracks','workshop','libraries'].includes(parts[0])) throw new Error('[NOT_FOUND] Steam folder does not exist.');
         const data = await this._scan();
         if (parts[0] === 'installed') return data.apps.filter(app => app.kind === 'game').reduce((total, app) => total + app.size, 0);
         if (parts[0] === 'tools') return data.apps.filter(app => app.kind === 'tool').reduce((total, app) => total + app.size, 0);
@@ -469,11 +480,11 @@ const provider = {
 
     async readFile(path) {
         const parts = this._parsePath(path);
-        if (parts[0] !== 'app') return 'Steam Library';
+        if (parts[0] !== 'app') throw new Error('[UNSUPPORTED] Use Open folder for local Steam locations.');
 
         const data = await this._scan();
         const app = data.apps.find(candidate => candidate.appid === parts[1]);
-        if (!app) return '{}';
+        if (!app) throw new Error('[NOT_FOUND] Installed Steam app was not found.');
         return JSON.stringify(app, null, 2);
     },
 
@@ -519,13 +530,19 @@ const provider = {
     },
 
     async executeItem(item) {
+        const parts = this._parsePath(item?.path);
+        if (parts.length === 2 && ['libraries','workshop'].includes(parts[0])) {
+            await API.appAPI.openPath(await this._localTarget(parts)); return true;
+        }
         const appid = item?.extra?.appid;
-        if (!appid) return false;
+        if (!appid || !/^\d+$/.test(appid)) return false;
         await API.appAPI.openUrl(`steam://run/${appid}`);
         return true;
     },
 
     async getItemActions(item) {
+        const parts = this._parsePath(item?.path);
+        if (parts.length === 2 && ['libraries','workshop'].includes(parts[0])) return [{ id: 'steam.open-local', label: 'Open folder', icon: 'folder' }];
         const appid = item?.extra?.appid;
         if (!appid) return [];
 
@@ -544,8 +561,9 @@ const provider = {
     },
 
     async executeItemAction(actionId, item) {
+        if (actionId === 'steam.open-local') { await API.appAPI.openPath(await this._localTarget(this._parsePath(item?.path))); return true; }
         const appid = item?.extra?.appid;
-        if (!appid) return false;
+        if (!appid || !/^\d+$/.test(appid)) return false;
 
         if (actionId === 'launch') {
             await API.appAPI.openUrl(`steam://run/${appid}`);
@@ -577,9 +595,16 @@ const provider = {
         }
 
         return false;
+    },
+    async _localTarget(parts) {
+        const data = await this._scan();
+        const target = parts.length === 2 && parts[0] === 'libraries' ? data.libraries.find(item => item.path === parts[1])?.path
+            : parts.length === 2 && parts[0] === 'workshop' ? data.workshop.find(item => item.appid === parts[1])?.path : null;
+        if (!target) throw new Error('[NOT_FOUND] Steam location was not found.');
+        return target;
     }
 };
 
 API.log('Steam Library Plugin Initializing...');
-globalThis.provider = provider;
+self.provider = provider;
 return provider;

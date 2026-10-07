@@ -13,9 +13,15 @@ function slug(value) {
 }
 
 function normalizePath(path) {
-    let clean = String(path || 'vault://').replace(/^vault:(\/\/)?/i, '');
+    const input = String(path || 'vault://');
+    if (!/^vault:/i.test(input)) throw new Error('[INVALID_PATH] Path must belong to Vault.');
+    let clean = input.replace(/^vault:(\/\/)?/i, '');
     clean = clean.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
-    return clean ? clean.split('/').map(decodeURIComponent) : [];
+    let parts;
+    try { parts = clean ? clean.split('/').map(decodeURIComponent) : []; }
+    catch (_) { throw new Error('[INVALID_PATH] Invalid Vault path encoding.'); }
+    if (parts.some(part => part.split(/[/\\]/).some(segment => segment === '.' || segment === '..') || /[\x00-\x1f]/.test(part))) throw new Error('[INVALID_PATH] Unsafe Vault path.');
+    return parts;
 }
 
 function itemKey(id) {
@@ -207,7 +213,7 @@ const provider = {
             '',
             'Secret: [hidden]',
             '',
-            record.notes || '',
+            'Notes and secret history are available only in the Edit Secret form.',
         ].filter(line => line !== null).join('\n');
     },
 
@@ -220,7 +226,6 @@ const provider = {
             username: record.username || '',
             url: record.url || '',
             updatedAt: record.updatedAt,
-            notes: record.notes || '',
         };
     },
 

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "developer-tools",
+  "summary": "An offline example of virtual folders, accurate file reads, thumbnails, and metadata columns.",
+  "description_markdown": "A reference plugin for developers building MC virtual filesystems. It creates an offline hierarchy at `sample://` without connecting to a service.\n\n## Explore the example\n\n- **Docs:** a generated Markdown document.\n- **Media:** a tiny generated PNG with a thumbnail.\n- **config.json:** clearly identified demonstration data.\n\nTry navigation, breadcrumbs, the Rating column, previews, and copying. File sizes match the content returned by the provider. Missing paths report errors.\n\nNo server, account, credential, network, or real cloud storage is involved. The dashboard explicitly labels the content as an offline example.\n\n## Release readiness\n\nRequires MC 0.9.10 or later on Windows. Native UI validation is pending for this prepared release.",
+  "changelog_markdown": "## Release 1.1.1\nBundle the required store icon and catalog metadata in one self-contained .mcx.\n\n### Previous changes in 1.1.0\nCanonical paths, accurate content and sizes, Plugin UI v2, explicit compatibility, and honest offline behavior replace the legacy mock integration.\r\n",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

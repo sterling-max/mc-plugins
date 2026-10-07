@@ -4,8 +4,8 @@
 
 ### Small extensions. Native workflows. A much bigger commander.
 
-[![Max Commander](https://img.shields.io/badge/Max_Commander-0.9.1%2B-6C63FF?style=for-the-badge&logo=windows11&logoColor=white)](https://sterling.ltd/products/max-commander)
-[![Plugin catalog](https://img.shields.io/badge/plugins-8-00BFA6?style=for-the-badge&logo=plug&logoColor=white)](#-plugin-catalog)
+[![Max Commander](https://img.shields.io/badge/Max_Commander-0.9.10%2B-6C63FF?style=for-the-badge&logo=windows11&logoColor=white)](https://sterling.ltd/products/max-commander)
+[![Plugin catalog](https://img.shields.io/badge/plugins-10-00BFA6?style=for-the-badge&logo=plug&logoColor=white)](#-plugin-catalog)
 [![Plugin Store](https://img.shields.io/badge/Plugin_Store-approved_extensions-EC4899?style=for-the-badge&logo=windows-terminal&logoColor=white)](https://sterling.ltd/products/max-commander/plugins)
 [![Authoring skill](https://img.shields.io/badge/authoring_skill-1.1.0-FF8A3D?style=for-the-badge&logo=openai&logoColor=white)](#-build-with-ai)
 [![Platform](https://img.shields.io/badge/platform-Windows-258FFA?style=for-the-badge&logo=windows&logoColor=white)](https://sterling.ltd/products/max-commander)
@@ -24,6 +24,7 @@ Each plugin is isolated, permissioned, independently documented, and packaged as
 
 | | Plugin | What it adds | Kind |
 |---:|---|---|---|
+| 🧩 | [**MC Plugins**](plugins/mc-plugins) | Discover free plugins, preview descriptions and images, and request host-reviewed installation or updates. | Filesystem |
 | ☁️ | [**GitHub Releases**](plugins/github-releases) | Browse public releases, versions, and downloadable assets as folders and files. | Filesystem |
 | 🎬 | [**Jellyfin**](plugins/jellyfin) | Navigate a Jellyfin media library and open playable media from MC. | Filesystem |
 | ⏬ | [**qBittorrent Monitor**](plugins/qbittorrent) | Inspect local qBittorrent activity, status, and torrent operations. | Filesystem |
@@ -50,6 +51,8 @@ This is a public but **curated** repository. Anyone may fork it and propose a pl
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete submission contract and review checklist.
 
+For store publication, developers supply one self-contained `.mcx` containing code, manifest, README, catalog metadata, the required icon and any screenshots. Follow the [official package standard](docs/OFFICIAL_PLUGIN_PACKAGE.md); the publisher derives all listing content from the archive. Source contributions through pull requests remain a separate repository workflow.
+
 ## 📦 Install a plugin
 
 Max Commander installs distributable `.mcx` packages:
@@ -63,7 +66,7 @@ Generated packages live under `plugins/packed/` during development and are inten
 
 ## 🤖 Build with AI
 
-Max Commander ships the **Max Commander Plugin Author** skill: an AI authoring contract plus validation and packaging tools for building safe, native MC plugins. Version `1.1.0` targets Max Commander `0.9.1+` and supports local **Codex**, **Claude Code**, and **Gemini CLI** agents.
+Max Commander ships the **Max Commander Plugin Author** skill: an AI authoring contract plus validation and packaging tools for building safe, native MC plugins. The current repository-owned kit targets the forthcoming Max Commander `0.9.10+` contract and supports local **Codex**, **Claude Code**, and **Gemini CLI** agents.
 
 ### Install the skill through Max Commander
 
@@ -92,6 +95,7 @@ The host owns panes, navigation, viewers, dialogs, accessibility, destructive ac
 | [**Plugin Store**](https://sterling.ltd/products/max-commander/plugins) | Browse extensions explicitly approved for public distribution. |
 | [**Contribution and Approval Policy**](CONTRIBUTING.md) | Submission procedure, security gates, review outcomes, and store eligibility. |
 | [**Plugin Development Runbook**](docs/PLUGIN_DEVELOPMENT_RUNBOOK.md) | End-to-end create, validate, package, install, test, and release workflow. |
+| [**Official Package Standard**](docs/OFFICIAL_PLUGIN_PACKAGE.md) | One `.mcx` submission with fixed catalog metadata and bundled PNG media. |
 | [**Shared Plugin Conventions**](docs/common-plugin-conventions.md) | Repository layout, runtime baseline, naming, and tooling rules. |
 | [**GitHub Releases v2 Authentication**](docs/github-releases-v2-authentication.md) | Design record for future authenticated GitHub access. |
 | [**Official plugin documentation**](https://sterling.ltd/products/max-commander/docs) | Product-facing setup and platform documentation. |

@@ -6,8 +6,8 @@ Expose configured public GitHub repositories, releases, release notes, and relea
 
 ## Contract baseline
 
-- Max Commander Plugin Author skill: `1.1.0`
-- Max Commander plugin contract target: `0.9.1`
+- Max Commander Plugin Author kit: current repository-owned security contract
+- Max Commander plugin contract target: `0.9.10`
 - In-app smoke test: pending
 
 ## External system
@@ -18,7 +18,7 @@ The plugin uses GitHub's unauthenticated REST endpoints:
 - `GET /repos/{owner}/{repo}/releases/{release_id}`
 - `GET /repos/{owner}/{repo}/releases/assets/{asset_id}`
 
-All requests send the GitHub JSON or binary media type as appropriate. Requests have provider-owned timeouts and explicit error mapping.
+All Worker requests use the GitHub JSON media type, omit cookies, and reject redirects. Requests have provider-owned timeouts and explicit error mapping.
 
 ## Path model
 
@@ -37,7 +37,7 @@ The root directly presents curated repositories even though canonical repository
 
 - ID and scheme: `github-releases`
 - Type: `filesystem`
-- Version: `0.1.0`
+- Version: `0.1.1`
 - Plugin UI version: `2`
 
 ## Permissions
@@ -45,7 +45,9 @@ The root directly presents curated repositories even though canonical repository
 - `filesystem.read`: required by the virtual filesystem.
 - `network.http`: required for public GitHub API and asset requests.
 
-No authentication, write, shell, clipboard, local filesystem, or background-task permissions are requested.
+- `files.execute` and `shell.open`: explicit verified Download in browser action.
+
+No authentication, write, clipboard, local filesystem, or background-task permissions are requested.
 
 ## Capabilities
 
@@ -57,7 +59,6 @@ No authentication, write, shell, clipboard, local filesystem, or background-task
 
 - `repositories`: comma-, semicolon-, or newline-separated public `owner/repository` entries.
 - `pageSize`: clamped to 1-100; default 30.
-- `maxDownloadMiB`: clamped to 1-100 MiB; default 25 MiB.
 - `cacheTtlSeconds`: clamped to 30-120 seconds; default 60 seconds.
 
 Schema defaults are repeated in runtime code because settings defaults are not injected into the provider configuration snapshot.
@@ -69,7 +70,7 @@ Schema defaults are repeated in runtime code because settings defaults are not i
 - Releases listing: paginated GitHub API request with synthetic previous/next directories.
 - Release listing: generated release-notes file plus GitHub assets.
 - Release-notes read: UTF-8 Markdown string.
-- Asset read: full `Uint8Array`, rejected before or after reading when it exceeds the configured limit.
+- Asset read: UNSUPPORTED_DOWNLOAD; explicit actions open a verified GitHub browser URL.
 - Folder size: calculated only for a release whose asset list is already cheaply available; otherwise zero.
 
 ## Caching
@@ -92,7 +93,7 @@ Metadata responses use a maximum 100-entry provider-local LRU-style cache with a
 - Configured repository values are validated as owner/repository pairs.
 - Canonical paths encode externally supplied components and contain no sensitive data.
 - The provider is strictly read-only.
-- Large binary assets are rejected to bound worker memory exposure.
+- Binary readFile is unsupported; direct Download in browser re-fetches and verifies the public GitHub asset URL before shell handoff.
 
 ## Validation plan
 
@@ -100,16 +101,15 @@ Metadata responses use a maximum 100-entry provider-local LRU-style cache with a
 2. Run the skill's `validate-plugin.mjs` against this folder.
 3. Package with the skill's `pack-mcx.ps1`.
 4. Confirm the archive contains only `plugin.json`, `index.js`, and `README.md`.
-5. In Max Commander `0.9.1` or newer, browse two public repositories and at least two release pages.
+5. In Max Commander `0.9.10` or newer, browse two public repositories and at least two release pages.
 6. Preview `RELEASE_NOTES.md`.
-7. Copy one asset below the configured limit.
-8. Verify large-file, rate-limit, invalid-repository, offline, and CORS failure messages.
+7. Choose Download in browser for an asset; confirm passive preview/copy reports UNSUPPORTED_DOWNLOAD.
+8. Verify rate-limit, invalid-repository, offline, and CORS failure messages.
 
 ## Deferred scenarios
 
 - Fine-grained PAT and OAuth device-flow authentication.
 - Private repositories and enterprise GitHub hosts.
-- Opening oversized assets in a browser.
 - Source archive exposure.
 - Background downloads, progress, cancellation, resume, and streaming.
 - Automatic discovery/import of repositories accessible to an account.

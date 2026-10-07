@@ -1,16 +1,37 @@
 {
   "id": "rss-manager",
   "name": "RSS Manager",
-  "version": "0.2.7",
+  "version": "0.2.10",
   "author": "Sterling Lab",
   "description": "A focused, privacy-friendly RSS and Atom reader exposed as a native Max Commander filesystem.",
   "type": "filesystem",
   "entryPoint": "index.js",
   "scheme": "rss",
-  "readme": null,
+  "readme": "README.md",
   "icon": "rss",
   "showInToolsMenu": true,
   "pluginUiVersion": 2,
-  "permissions": ["commands.palette", "app.navigate", "clipboard.read", "clipboard.write", "files.execute", "filesystem.read", "network.fetch", "plugin.config.write", "shell.open", "ui.dashboard", "ui.dialog"],
-  "capabilities": { "readonly": true, "no_stream": true, "preferredViewMode": "normal" }
+  "permissions": [
+    "commands.palette",
+    "app.navigate",
+    "clipboard.read",
+    "clipboard.write",
+    "files.execute",
+    "filesystem.read",
+    "network.fetch",
+    "plugin.config.write",
+    "shell.open",
+    "ui.dashboard",
+    "ui.dialog",
+    "network.http"
+  ],
+  "capabilities": {
+    "readonly": true,
+    "no_stream": true,
+    "preferredViewMode": "normal"
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ]
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "productivity",
+  "summary": "Read RSS and Atom feeds in MC with native Markdown previews and durable read/unread state.",
+  "description_markdown": "Manage sources in MC’s native RSS dashboard and browse `rss://unread`, `rss://all`, feeds or categories. Add a direct feed or a publisher website; **Detect from clipboard** reads a copied URL only after you choose it.\n\n## Reading\n\nPreview article Markdown in MiniViewer or Quick View. The reader preserves safe text, links and public images and falls back to feed content when the publisher blocks article access. Previewing does not change reading state: use **Mark as read** or **Mark as unread**.\n\n## Setup\n\nInstall and enable the plugin, open RSS Manager from Tools, then add a source. No reader account, API key or Vault setup is required.\n\n## Limits\n\nPublic HTTP(S) RSS/Atom and publisher pages only. The bounded host text bridge rejects private/local targets and credentials. Feeds are capped at 512 KiB; publishers may refuse or rate-limit requests. No authenticated feeds, OPML, offline archive or background scheduler.\n\nRequires MC 0.9.10 on Windows. Native viewer and persistence smoke remain pending.",
+  "changelog_markdown": "## Release 0.2.10\nBundle the catalog presentation and original RSS icon; declare README. Retain explicit read-state actions and passive previews.\n\n## Previous release 0.2.9\nHost 0.9.10 security-contract adaptation. See README for its behavior and limitations.",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

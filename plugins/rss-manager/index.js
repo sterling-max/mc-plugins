@@ -12,8 +12,6 @@ const provider = {
     rss_category: { label: 'Category', width: 108, type: 'string' }
   },
   _cache: new Map(),
-  _pendingReadIds: new Set(),
-  _readPersistTimer: null,
 
   getConfigSchema() { return [
     { id: 'itemsPerFeed', type: 'number', label: 'Articles per feed', description: 'Maximum latest items fetched from each source.', defaultValue: 30 },
@@ -21,8 +19,17 @@ const provider = {
   ]; },
   _cfg(key, fallback) { const value = config && config[key]; return value === undefined || value === null || value === '' ? fallback : value; },
   _feeds() { return Array.isArray(config?.feeds) ? config.feeds.map(normalizeFeed).filter(Boolean) : []; },
-  _readIds() { return new Set([...(Array.isArray(config?.readArticleIds) ? config.readArticleIds.map(String).slice(-MAX_READ_IDS) : []), ...this._pendingReadIds]); },
-  _parts(path) { let value = String(path || '').replace(/^rss:[/\\]*/i, '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, ''); return value ? value.split('/').filter(Boolean).map(decodeURIComponent) : []; },
+  _readIds() { return new Set(Array.isArray(config?.readArticleIds) ? config.readArticleIds.map(String).slice(-MAX_READ_IDS) : []); },
+  _parts(path) {
+    const input = String(path || ROOT);
+    if (!/^rss:/i.test(input)) throw new Error('[INVALID_PATH] Path must belong to RSS Manager.');
+    const value = input.replace(/^rss:[/\\]*/i, '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+    let parts;
+    try { parts = value ? value.split('/').filter(Boolean).map(decodeURIComponent) : []; }
+    catch (_) { throw new Error('[INVALID_PATH] Invalid RSS path encoding.'); }
+    if (parts.some(part => part.split(/[/\\]/).some(segment => segment === '.' || segment === '..') || /[\x00-\x1f]/.test(part))) throw new Error('[INVALID_PATH] Unsafe RSS path.');
+    return parts;
+  },
   _path(...parts) { return ROOT + parts.map(part => encodeURIComponent(String(part))).join('/'); },
   _feed(id) { return this._feeds().find(feed => feed.id === String(id)); },
 
@@ -72,16 +79,6 @@ const provider = {
     if (read) next.push(String(articleId));
     await API.appAPI.updateConfig({ readArticleIds: next.slice(-MAX_READ_IDS) });
   },
-  _queueRead(articleId) {
-    if (this._readIds().has(articleId)) return;
-    this._pendingReadIds.add(String(articleId));
-    if (this._readPersistTimer) return;
-    this._readPersistTimer = setTimeout(() => {
-      const pending = Array.from(this._pendingReadIds); this._pendingReadIds.clear(); this._readPersistTimer = null;
-      const ids = Array.isArray(config?.readArticleIds) ? config.readArticleIds.map(String) : [];
-      API.appAPI.updateConfig({ readArticleIds: [...ids.filter(id => !pending.includes(id)), ...pending].slice(-MAX_READ_IDS) }).catch(error => API.error('RSS read state could not be saved', error));
-    }, 0);
-  },
   async _saveFeed(values, feedId) {
     const detected = await detectFeedUrl(values?.url);
     const current = this._feeds();
@@ -125,8 +122,7 @@ const provider = {
     if (parts[0] !== 'article' || !parts[1] || !parts[2]) throw new Error('[NOT_FOUND] This RSS file does not exist.');
     const article = await this._findArticle(parts[1], parts[2]);
     const reader = await this._readerText(article);
-    // updateConfig reloads the worker. Schedule persistence after the viewer has received its text.
-    this._queueRead(article.id);
+    // Viewers read passively, including detached previews. History changes only through Mark as Read.
     return reader;
   },
   async resolvePath(path) {
@@ -170,7 +166,7 @@ const provider = {
     ];
   },
   async handleUIAction(actionId, data, context = {}) {
-    if (actionId === 'open-path' && data?.path) { await API.appAPI.navigate(data.path); return true; }
+    if (actionId === 'open-path' && data?.path) { this._parts(data.path); await API.appAPI.navigate(data.path); return true; }
     if (actionId === 'show-add-feed') { await API.appAPI.showDialog(this.id, { mode: 'feed-form' }); return true; }
     if (actionId === 'edit-feed' && data?.feedId) { await API.appAPI.showDialog(this.id, { mode: 'edit-feed', feedId: data.feedId }); return true; }
     if (actionId === 'detect-clipboard') { const detected = await detectFeedUrl(await API.appAPI.readClipboardText()); await API.appAPI.showDialog(this.id, { mode: 'feed-form', initial: detected }); return true; }
@@ -184,7 +180,10 @@ const provider = {
 async function fetchText(url, accept, maxBytes) {
   try {
     const response = await API.appAPI.networkFetch({ url, accept });
-    if (Number(response?.status) < 200 || Number(response?.status) >= 300) throw new Error(`[HTTP_${Number(response?.status) || 'ERROR'}] The publisher refused this page.`);
+    const status = Number(response?.status);
+    if (status === 429) throw new Error('[RATE_LIMITED] The publisher rate-limited this public RSS request. Try again later.');
+    if (status === 403) throw new Error('[HTTP_403] The publisher refused this public request. This source may block RSS readers.');
+    if (status < 200 || status >= 300) throw new Error(`[HTTP_${status || 'ERROR'}] The publisher could not provide this page.`);
     const body = String(response?.body || '');
     if (new TextEncoder().encode(body).byteLength > maxBytes) throw new Error('[CONTENT_TOO_LARGE] This page is too large for the internal reader.');
     return { body, finalUrl: String(response?.finalUrl || url), status: Number(response?.status || 200) };
@@ -209,7 +208,7 @@ function feedTitle(xml) { return tagText(xml, 'title'); }
 function feedCategory(xml) { return cleanText(tagText(xml, 'category')).slice(0, 80); }
 function feedImageUrl(xml, baseUrl) { const source = String(xml); const image = tagRaw(source, 'image'); const channelImage = publicUrl(tagText(image, 'url'), baseUrl); const institutional = publicUrl(attr((source.match(/<itunes:image\b[^>]*>/i) || [''])[0], 'href') || tagText(source, 'logo'), baseUrl); if (institutional) return institutional; if (channelImage) return channelImage; const lead = (source.match(/<(item|entry)\b[\s\S]*?<\/\1>/i) || [''])[0]; return articleImageUrl(lead, baseUrl) || publicUrl(tagText(source, 'icon'), baseUrl); }
 function articleImageUrl(xml, baseUrl) { const tags = String(xml).match(/<(media:(?:content|thumbnail)|enclosure|itunes:image)\b[^>]*>/gi) || []; const media = tags.map(tag => attr(tag, 'url') || attr(tag, 'href')).find(Boolean); const html = tagRaw(xml, 'content:encoded') || tagRaw(xml, 'content') || tagRaw(xml, 'description') || tagRaw(xml, 'summary'); return publicUrl(media || attr((String(html).match(/<img\b[^>]*>/i) || [''])[0], 'src'), baseUrl); }
-function publicUrl(value, baseUrl) { const candidate = String(value || '').trim(); if (!candidate) return ''; try { const url = new URL(candidate, baseUrl); return /^https?:$/i.test(url.protocol) ? url.toString() : ''; } catch (_) { return ''; } }
+function publicUrl(value, baseUrl) { const candidate = String(value || '').trim(); if (!candidate) return ''; try { const url = new URL(candidate, baseUrl); const host = url.hostname.replace(/\.$/, ''); return /^https?:$/i.test(url.protocol) && !url.username && !url.password && !/^(?:localhost|127\.\d+\.\d+\.\d+|\[::1\]|asset\.localhost|tauri\.localhost|ipc\.localhost)$/i.test(host) ? url.toString() : ''; } catch (_) { return ''; } }
 function faviconUrl(url) { try { return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(new URL(url).hostname)}&sz=128`; } catch (_) { return ''; } }
 function tagRaw(xml, name) { const match = String(xml || '').match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`, 'i')); return match ? match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').trim() : ''; }
 function tagText(xml, name) { return toText(tagRaw(xml, name)); }

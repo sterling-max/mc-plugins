@@ -5,7 +5,6 @@ const API_BASE = 'https://api.github.com';
 const UNKNOWN_MODIFIED = '1970-01-01T00:00:00.000Z';
 const DEFAULT_REPOSITORIES = 'sterling-max/max-commander';
 const DEFAULT_PAGE_SIZE = 30;
-const DEFAULT_MAX_DOWNLOAD_MIB = 25;
 const DEFAULT_CACHE_TTL_SECONDS = 60;
 const MAX_CACHE_ENTRIES = 100;
 
@@ -20,10 +19,6 @@ function configNumber(key, fallback, minimum, maximum) {
 
 function pageSize() {
   return Math.floor(configNumber('pageSize', DEFAULT_PAGE_SIZE, 1, 100));
-}
-
-function maxDownloadBytes() {
-  return Math.floor(configNumber('maxDownloadMiB', DEFAULT_MAX_DOWNLOAD_MIB, 1, 100) * 1024 * 1024);
 }
 
 function cacheTtlMs() {
@@ -41,7 +36,7 @@ function parseRepositories() {
     .filter(Boolean)
     .map((entry) => {
       const parts = entry.split('/');
-      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      if (parts.length !== 2 || parts.some(part => !/^[A-Za-z0-9_.-]+$/.test(part) || part === '.' || part === '..')) {
         throw new Error(`[CONFIG_INVALID] Repository "${entry}" must use owner/repository format.`);
       }
       return { owner: parts[0], repo: parts[1] };
@@ -85,7 +80,9 @@ function parsePath(path) {
   }
 
   const remainder = input.slice(input.indexOf(':') + 1).replace(/^\/+/, '').replace(/\/+$/, '');
-  return remainder ? remainder.split('/').map(decodePart) : [];
+  const parts = remainder ? remainder.split('/').map(decodePart) : [];
+  if (parts.some(part => part.split(/[/\\]/).some(value => value === '.' || value === '..') || /[\x00-\x1f]/.test(part))) throw new Error('[INVALID_PATH] Unsafe GitHub path.');
+  return parts;
 }
 
 function repositoryPath(owner, repo) {
@@ -204,7 +201,7 @@ async function openResponse(url, options = {}, timeoutMs = 15000) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...options, signal: controller.signal });
+    const response = await fetch(url, { ...options, redirect: 'error', credentials: 'omit', signal: controller.signal });
     if (!response.ok) throw httpError(response);
     return {
       response,
@@ -402,13 +399,6 @@ const provider = {
         defaultValue: DEFAULT_PAGE_SIZE
       },
       {
-        id: 'maxDownloadMiB',
-        type: 'number',
-        label: 'Maximum in-memory asset size (MiB)',
-        description: 'Assets above this size are rejected because Max Commander reads virtual files into memory.',
-        defaultValue: DEFAULT_MAX_DOWNLOAD_MIB
-      },
-      {
         id: 'cacheTtlSeconds',
         type: 'number',
         label: 'API cache duration (seconds)',
@@ -483,37 +473,25 @@ const provider = {
       throw new Error('[NOT_FILE] This GitHub Releases path is a directory.');
     }
 
+    throw new Error('[UNSUPPORTED_DOWNLOAD] GitHub release assets redirect to a CDN. Use Download in browser; Worker downloads cannot follow redirects.');
+  },
+
+  getItemActions(item) {
+    const route = routeFor(item?.path);
+    return route.type === 'asset' ? [{ id: 'github.download', label: 'Download in browser', icon: 'download', primary: true }] : [];
+  },
+  async executeItem(item) { return this.executeItemAction('github.download', item); },
+  async executeItemAction(actionId, item) {
+    const route = routeFor(item?.path);
+    if (actionId !== 'github.download' || route.type !== 'asset') return false;
+    assertConfiguredRepository(route.owner, route.repo);
     const asset = await getAsset(route.owner, route.repo, route.assetId);
-    const limit = maxDownloadBytes();
-    if (Number(asset.size) > limit) {
-      throw new Error(`[FILE_TOO_LARGE] Asset is larger than the configured ${Math.floor(limit / 1024 / 1024)} MiB in-memory limit.`);
-    }
-
-    const request = await openResponse(
-      repositoryApiPath(route.owner, route.repo, `/releases/assets/${encodePart(route.assetId)}`),
-      { headers: { Accept: 'application/octet-stream' } },
-      60000
-    );
-    try {
-      const announcedSize = Number(request.response.headers.get('Content-Length'));
-      if (Number.isFinite(announcedSize) && announcedSize > limit) {
-        throw new Error(`[FILE_TOO_LARGE] Asset is larger than the configured ${Math.floor(limit / 1024 / 1024)} MiB in-memory limit.`);
-      }
-
-      const bytes = new Uint8Array(await request.response.arrayBuffer());
-      if (bytes.byteLength > limit) {
-        throw new Error(`[FILE_TOO_LARGE] Asset exceeded the configured ${Math.floor(limit / 1024 / 1024)} MiB in-memory limit.`);
-      }
-      return bytes;
-    } catch (error) {
-      if (String(error?.message || '').startsWith('[')) throw error;
-      if (request.controller.signal.aborted) {
-        throw new Error('[NETWORK_TIMEOUT] GitHub asset download timed out.');
-      }
-      throw new Error('[NETWORK_OFFLINE] GitHub asset download was interrupted.');
-    } finally {
-      request.finish();
-    }
+    let url;
+    try { url = new URL(asset.browser_download_url); } catch (_) { throw new Error('[REMOTE_INVALID] Missing GitHub browser download URL.'); }
+    const prefix = '/' + route.owner + '/' + route.repo + '/releases/download/';
+    if (url.origin !== 'https://github.com' || url.username || url.password || url.hash || !url.pathname.startsWith(prefix)) throw new Error('[REMOTE_INVALID] Unexpected GitHub download URL.');
+    await API.appAPI.openUrl(url.href);
+    return true;
   },
 
   async getFolderSize(path) {

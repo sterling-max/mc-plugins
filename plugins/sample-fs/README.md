@@ -1,21 +1,20 @@
-# Sample FileSystem Plugin
+# Sample Filesystem
 
-This plugin demonstrates the capabilities of **FileSystem** plugins in Max Commander.
+An offline developer reference for canonical virtual folders, custom columns, breadcrumbs, thumbnails, text reads, and binary copying.
 
-## Features
-- **Virtual File System**: Browse a mock hierarchy at `sample://`.
-- **Custom Columns**: Added a "Rating" column with full i18n support.
-- **Thumbnails**: On-the-fly generation of thumbnails for media items.
-- **Path Resolution**: Friendly display names in the address bar (Breadcrumbs).
-- **Metadata**: Displaying extra fields in the file list.
-- **Settings Schema**: Demonstrates plugin settings fields managed by Max Commander.
-- **Dashboard UI**: Shows declarative `header`, `group`, `text`, `progress`, `button`, and `input` blocks.
+Browse `sample://`: Docs contains a Markdown document; Media contains a tiny generated PNG; config.json contains clearly identified demonstration data. Sizes match the bytes returned by readFile. Missing paths report errors. The dashboard explains that this example has no service connection.
 
-## Manifest Notes
-- Declares `filesystem.read` because it provides panel contents.
-- Declares `ui.dashboard` because it exposes `getUI()` and `handleUIAction()`.
-- Uses `preferredViewMode: "thumbnails"` so panels switch to thumbnail mode when entering `sample://`.
+## Permissions
+- `filesystem.read`: list and read generated virtual content.
+- `ui.dashboard`: display the host-rendered explanatory dashboard.
 
-## Packaging
-From Max Commander's plugin tools, package the `sample-fs` folder into `plugins/packed/sample-fs.mcx`.
-Only direct files in the plugin folder are included, so development notes should live under a subfolder such as `dev/`.
+No server, account, credential, network, or real storage service is used. No fabricated video stream or simulated cloud connection.
+
+## Compatibility
+Target minimum MC 0.9.10, Windows. Automated provider tests cover listing, direct stat, copying, folder sizes, breadcrumbs, and missing paths. Native UI smoke is pending.
+
+## Release 1.1.1
+Bundle the required store icon and catalog metadata in one self-contained .mcx.
+
+### Previous changes in 1.1.0
+Canonical paths, accurate content and sizes, Plugin UI v2, explicit compatibility, and honest offline behavior replace the legacy mock integration.

@@ -6,16 +6,16 @@ Make RSS a first-class Max Commander reading workflow: no JSON authoring, explic
 
 ## Host API dependency
 
-Requires the local MC API slice in commit `17119ff`, which introduces `plugin.config.write` / `API.appAPI.updateConfig(patch)`, `clipboard.read` / `API.appAPI.readClipboardText()`, and `network.fetch` / `API.appAPI.networkFetch({ url, accept })`. The package declares each permission explicitly.
+Requires the current local MC API slice providing `plugin.config.write` / `API.appAPI.updateConfig(patch)`, `clipboard.read` / `API.appAPI.readClipboardText()`, and `network.fetch` / `API.appAPI.networkFetch({ url, accept })`. The package declares each permission explicitly. MC owns the honest request identity for bounded public fetches; the plugin cannot supply a User-Agent or any arbitrary headers.
 
-`networkFetch` is the only external-reader transport: it accepts public HTTP(S) GET requests, follows only safe public redirects, has host-enforced time/redirect/body limits, and exposes no credentials or arbitrary headers. The plugin does not use worker `fetch()` or `network.http`.
+`networkFetch` is the only external-reader transport: it accepts public HTTP(S) GET requests, follows only safe public redirects, has host-enforced time/redirect/body limits, and exposes no credentials or arbitrary headers. The plugin does not use worker fetch() for article/feed reads; network.http permits public image thumbnails.
 
 ## UX
 
 - Dashboard is the source manager: add, detect from clipboard, edit, remove, and navigate.
 - A pasted publisher page is checked for RSS/Atom alternate links; a direct feed is validated.
 - The list exposes `rss_read`, `rss_published`, `rss_feed`, and `rss_category` custom columns.
-- Articles are stable `.md` virtual files. `readFile()` returns safe Markdown (no publisher HTML) for MC's internal viewer, preserving headings, paragraphs, lists, links, emphasis, public images, and linked images; it then queues durable read-state persistence after the viewer response so `updateConfig()` cannot retire the worker mid-read.
+- Articles are stable `.md` virtual files. `readFile()` returns safe Markdown (no publisher HTML) for MC's internal viewer, preserving headings, paragraphs, lists, links, emphasis, public images, and linked images; previewing never writes config. Explicit Mark as read/unread actions await durable updateConfig() within the active host action.
 - Feed folders prefer institutional artwork (`itunes:image`, Atom `logo`, or RSS `channel/image`) even when its declared dimensions are small; when absent they use the latest item’s primary image (`media:content` before thumbnails), then favicon fallback. Article files expose their own media/enclosure/content images through `extra.thumbnailUrl` for MC thumbnail mode.
 
 ## State and security
@@ -25,7 +25,7 @@ The `files.execute` permission is limited to explicit article actions; opening a
 
 ## Network limits
 
-The host bounds each external read to 15 seconds, five redirects, and 1.5 MiB. The plugin imposes a 512 KiB parsing limit for feeds; article extraction is bounded by the host 1.5 MiB limit. Failure to extract an article falls back to RSS/Atom content rather than blocking the reader.
+The host bounds each external read to 15 seconds, five redirects, and 1.5 MiB. The plugin imposes a 512 KiB parsing limit for feeds; article extraction is bounded by the host 1.5 MiB limit. A `403` remains a publisher refusal and a `429` is surfaced as a retry-later rate limit; neither implies the user needs to change credentials. Failure to extract an article falls back to RSS/Atom content rather than blocking the reader.
 
 ## Test plan
 

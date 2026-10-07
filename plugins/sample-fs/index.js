@@ -1,148 +1,61 @@
-const provider = {
-    name: 'Sample FileSystem Plugin',
-    scheme: 'sample',
-    type: 'filesystem',
-    icon: 'database',
-    
-    capabilities: { 
-        readonly: true,
-        preferredViewMode: 'thumbnails'
-    },
-    preferredLocation: 'settings',
-
-    customColumns: {
-        'rating': {
-            label: 'i18n:columns.rating',
-            width: 100,
-            type: 'number'
-        }
-    },
-
-    i18n: {
-        en: { "columns.rating": "Rating" },
-        es: { "columns.rating": "Calificación" },
-        "es-419": { "columns.rating": "Calificación" },
-        fr: { "columns.rating": "Note" },
-        de: { "columns.rating": "Bewertung" },
-        it: { "columns.rating": "Valutazione" },
-        ru: { "columns.rating": "Рейтинг" }
-    },
-    
-    _parsePath(path) {
-        // Handle both sample://path and sample:path and sample:///path
-        let cleanPath = path.replace(/^[a-zA-Z0-9_-]+:[\\/]+/i, '');
-        // Normalize slashes to forward slashes and remove trailing
-        cleanPath = cleanPath.replace(/\\/g, '/').replace(/\/+$/, '');
-        // Ensure it starts with / for relative matching
-        if (!cleanPath.startsWith('/')) cleanPath = '/' + cleanPath;
-        return cleanPath;
-    },
-    
-    readDir: async (path) => {
-        const cleanPath = provider._parsePath(path);
-        console.log('[SampleFS] readDir cleaned path:', cleanPath);
-
-        if (cleanPath === '' || cleanPath === '/') {
-            return [
-                { name: 'Docs', path: '/docs', is_dir: true, modified: new Date().toISOString() },
-                { name: 'Media', path: '/media', is_dir: true, modified: new Date().toISOString() },
-                { name: 'config.json', path: '/config.json', is_dir: false, size: 512, modified: new Date().toISOString(), extra: { rating: 5 } }
-            ];
-        }
-        if (cleanPath === '/docs' || cleanPath === 'docs' || cleanPath === '/Docs' || cleanPath === 'Docs') {
-            return [
-                { name: 'README.md', path: '/docs/README.md', is_dir: false, size: 2048, modified: new Date().toISOString(), extra: { rating: 4 } }
-            ];
-        }
-        if (cleanPath === '/media' || cleanPath === 'media') {
-            return [
-                { name: 'Photo.jpg', path: '/media/photo.jpg', is_dir: false, size: 1024 * 512, modified: new Date().toISOString(), extra: { rating: 5 } },
-                { name: 'Video.mp4', path: '/media/video.mp4', is_dir: false, size: 1024 * 1024 * 10, modified: new Date().toISOString(), extra: { rating: 3, streamUrl: 'https://sample-videos.com/video123.mp4' } }
-            ];
-        }
-        return [];
-    },
-
-    getStat: async (path) => {
-        const cleanPath = provider._parsePath(path);
-        return {
-            size: cleanPath.includes('.') ? 1024 : 0,
-            is_dir: !cleanPath.includes('.'),
-            modified: new Date().toISOString()
-        };
-    },
-
-    getFolderSize: async (path) => {
-        const cleanPath = provider._parsePath(path);
-        if (cleanPath === '/media') return (1024 * 512) + (1024 * 1024 * 10);
-        if (cleanPath === '/docs') return 2048;
-        return (1024 * 512) + (1024 * 1024 * 10) + 2048 + 512;
-    },
-
-    readFile: async (path) => {
-        const cleanPath = provider._parsePath(path);
-        if (cleanPath.endsWith('.jpg')) {
-            // Return a small Blue Square as binary data
-            const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADAQH/4vS7iAAAAABJRU5ErkJggg==';
-            const binaryString = atob(base64);
-            const bytes = new Uint8Array(binaryString.length);
-            for (let i = 0; i < binaryString.length; i++) {
-                bytes[i] = binaryString.charCodeAt(i);
-            }
-            return bytes;
-        }
-        return `Content of ${cleanPath}\nThis is a sample virtual file created by the Sample FileSystem Plugin.`;
-    },
-
-    getThumbnail: async (path) => {
-        const cleanPath = provider._parsePath(path);
-        if (cleanPath.endsWith('.jpg')) {
-            // Return a small Blue Square as mock base64 thumbnail
-            return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADAQH/4vS7iAAAAABJRU5ErkJggg==';
-        }
-    },
-
-    resolvePath: async (path) => {
-        const cleanPath = provider._parsePath(path);
-        const parts = cleanPath.split('/').filter(Boolean);
-        const segments = [{ name: '🏠 Sample Root', path: '/' }];
-        let currentPath = '';
-        for (const p of parts) {
-            currentPath += '/' + p;
-            segments.push({ name: '📁 ' + p.charAt(0).toUpperCase() + p.slice(1), path: currentPath });
-        }
-        return segments;
-    },
-
-    getConfigSchema: async () => [
-        { id: 'apiKey', type: 'password', label: 'API Key', description: 'Enter your simulated API key' },
-        { id: 'showHidden', type: 'boolean', label: 'Show Virtual Hidden Files', defaultValue: false },
-        { id: 'refreshInterval', type: 'number', label: 'Refresh Interval (ms)', defaultValue: 5000 }
-    ],
-
-    getUI: async () => [
-        { type: 'header', id: 'h1', title: 'Sample FS Dashboard', subtitle: 'Simulated cloud storage metrics' },
-        { 
-            type: 'group', 
-            id: 'g1', 
-            children: [
-                { type: 'text', id: 't1', content: 'Connection Status: Online', style: 'hint' },
-                { type: 'progress', id: 'p1', label: 'Storage Used', value: 45, max: 100 }
-            ]
-        },
-        { type: 'button', id: 'b1', label: 'Sync Now', actionId: 'sync', variant: 'primary' },
-        { type: 'input', id: 'i1', label: 'Search Virtual Files', placeholder: 'Enter filename...', actionId: 'search' }
-    ],
-
-    handleUIAction: async (actionId, data) => {
-        API.log(`Action handled: ${actionId} with data: ${JSON.stringify(data)}`);
-        if (actionId === 'sync') {
-            await new Promise(r => setTimeout(r, 1000));
-            API.appAPI.showProgress("Sync Complete", 100);
-        }
-    }
+// Offline reference provider: all displayed bytes are generated locally.
+const ROOT = 'sample://', DATE = '2026-10-06T00:00:00.000Z';
+const IMAGE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADAQH/4vS7iAAAAABJRU5ErkJggg==';
+const contents = {
+  'docs/README.md': '# Sample Filesystem\n\nOffline examples of canonical paths, columns, thumbnails, and byte-accurate copying.\n',
+  'config.json': JSON.stringify({ example: true, serviceConnected: false }, null, 2),
+  'media/photo.png': Uint8Array.from(atob(IMAGE), character => character.charCodeAt(0))
 };
-
-API.log("Sample FS Plugin Initializing...");
+const directories = new Set(['', 'docs', 'media']);
+function relative(path) {
+  const value = String(path || ROOT);
+  if (!/^sample:(?:[/\\]*)/i.test(value)) throw new Error('[NOT_FOUND] Unsupported sample path.');
+  const key = value.replace(/^sample:[/\\]*/i, '').replace(/\\/g, '/').replace(/\/+$/, '');
+  if (key.split('/').some(part => part === '.' || part === '..')) throw new Error('[NOT_FOUND] Invalid sample path.');
+  return key;
+}
+function entry(key) {
+  const folder = directories.has(key);
+  if (!folder && !Object.prototype.hasOwnProperty.call(contents, key)) throw new Error('[NOT_FOUND] Sample item does not exist.');
+  const data = contents[key];
+  return { name: key.split('/').pop() || 'Sample Filesystem', path: ROOT + key, is_dir: folder,
+    size: folder ? 0 : typeof data === 'string' ? new TextEncoder().encode(data).length : data.length,
+    modified: DATE, extra: folder ? {} : { sample_rating: key.endsWith('.png') ? 5 : 4 } };
+}
+const provider = {
+  id: 'sample-fs', name: 'Sample Filesystem', scheme: 'sample', type: 'filesystem', pluginUiVersion: 2,
+  capabilities: { readonly: true, no_stream: true, preferredViewMode: 'thumbnails' },
+  customColumns: { sample_rating: { label: 'Rating', width: 90, type: 'number' } },
+  async readDir(path) {
+    const key = relative(path);
+    if (!directories.has(key)) throw new Error('[NOT_FOUND] Sample folder does not exist.');
+    const prefix = key ? key + '/' : '';
+    return [...directories, ...Object.keys(contents)].filter(candidate => candidate !== key && candidate.startsWith(prefix) && !candidate.slice(prefix.length).includes('/')).map(entry);
+  },
+  async getStat(path) { return entry(relative(path)); },
+  async readFile(path) {
+    const key = relative(path); entry(key);
+    if (directories.has(key)) throw new Error('[NOT_A_FILE] Select a sample file.');
+    const data = contents[key]; return typeof data === 'string' ? data : data.slice();
+  },
+  async getFolderSize(path) {
+    const key = relative(path);
+    if (!directories.has(key)) throw new Error('[NOT_FOUND] Sample folder does not exist.');
+    const prefix = key ? key + '/' : '';
+    return Object.keys(contents).filter(candidate => candidate.startsWith(prefix)).reduce((total, candidate) => total + entry(candidate).size, 0);
+  },
+  async getThumbnail(path) { const key = relative(path); entry(key); return key === 'media/photo.png' ? 'data:image/png;base64,' + IMAGE : undefined; },
+  async resolvePath(path) {
+    const key = relative(path); entry(key);
+    const result = [{ name: 'Sample Filesystem', path: ROOT }];
+    const parts = key.split('/').filter(Boolean);
+    parts.forEach((part, index) => result.push({ name: part, path: ROOT + parts.slice(0, index + 1).join('/') }));
+    return result;
+  },
+  async getUI() { return [
+    { type: 'header', id: 'sample-header', title: 'Sample Filesystem', subtitle: 'Offline developer example' },
+    { type: 'notice', id: 'sample-notice', tone: 'info', content: 'Folders, documents, and a tiny image are generated locally. No account or server is used.' }
+  ]; }
+};
 self.provider = provider;
 return provider;

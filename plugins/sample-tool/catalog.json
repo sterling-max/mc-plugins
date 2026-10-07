@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "developer-tools",
+  "summary": "An offline example of Command Palette commands, host-rendered tool UI, and simulated progress.",
+  "description_markdown": "A small reference for developers building command-driven MC plugins.\n\n## Try it\n\nRun **Sample Tool: Open example** in the Command Palette, then choose **Run progress example**. The action reports simulated progress and completion through MC.\n\nThis is a UI and command example. It does not measure CPU, memory, system health, or external service availability. No account, credential, network, or local file access is needed.\n\n## Release readiness\n\nRequires MC 0.9.10 or later on Windows. Native UI validation is pending for this prepared release.",
+  "changelog_markdown": "## Release 1.1.1\nBundle the required store icon and catalog metadata in one self-contained .mcx.\n\n### Previous changes in 1.1.0\nModern Plugin UI v2 and compatibility metadata; removes misleading telemetry and unused endpoint settings.\r\n",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}

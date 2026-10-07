@@ -1,13 +1,13 @@
 {
   "id": "sample-tool",
-  "name": "Sample Tool Plugin",
-  "version": "1.0.0",
+  "name": "Sample Tool",
+  "version": "1.1.1",
   "author": "Sterling Lab",
-  "description": "A comprehensive demonstration of Tool plugin capabilities including Dashboard UI and Command Palette integration.",
+  "description": "An offline developer reference for host-rendered tools, commands, and simulated progress.",
   "type": "tool",
   "entryPoint": "index.js",
   "scheme": "sample-tool",
-  "readme": null,
+  "readme": "README.md",
   "icon": "chip",
   "iconUrl": null,
   "path": null,
@@ -20,7 +20,12 @@
   ],
   "capabilities": {
     "readonly": true,
-    "no_stream": null,
-    "preferredViewMode": null
-  }
+    "no_stream": true,
+    "preferredViewMode": "normal"
+  },
+  "minAppVersion": "0.9.10",
+  "platforms": [
+    "windows"
+  ],
+  "pluginUiVersion": 2
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "gaming",
+  "summary": "Browse installed Steam games, launch them, and open their libraries and workshop folders.",
+  "description_markdown": "Bring your local Steam library into MC. Explore installed games, tools, soundtracks, workshop content, and library drives, with Steam’s cached artwork when available.\n\n## What you can do\n\n- Launch a game through Steam.\n- Open its install folder or Steam client page.\n- Inspect game metadata.\n- Open locally installed workshop content and library folders.\n\n## Setup\n\nSteam’s common Windows installation locations are detected automatically. If Steam is elsewhere, set **Steam root path** in plugin settings, then open `steam://`.\n\n## Limits\n\nBrowsing is read-only. This plugin does not download or update games, modify manifests or game files, or change Steam Cloud state. Tools and soundtracks are classified using local name hints. Metadata can be copied as JSON; game binaries cannot be copied through these metadata rows. Folder shortcuts open existing local locations through Windows.\n\n## Release readiness\n\nRequires MC 0.9.10 or later on Windows. Real Steam/native UI validation is pending for this prepared release.",
+  "changelog_markdown": "## Release 0.1.6\nReject malformed and traversal virtual paths while preserving scanned native targets.\n\n## Release 0.1.5\nBundle the required store icon and catalog metadata in one self-contained .mcx.\n\n### Previous changes in 0.1.4\nExplicit compatibility and permissions, canonical local shortcuts, missing-path errors, and accurate metadata-copy byte sizes. Steam not found now reports an actionable settings error.\r\n",
+  "icon": {
+    "path": "media/icon.png"
+  },
+  "screenshots": []
+}
